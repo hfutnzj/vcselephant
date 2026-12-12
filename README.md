@@ -192,7 +192,7 @@ Download the `.dmg` matching your Mac from the **[GitHub Releases](https://githu
 
 In-app updates (**Check for Updates**) automatically match and verify the DMG for your Mac's architecture.
 
-> **Signed & Apple-Notarized:** Official macOS release builds (starting from `v0.6.0` for Apple Silicon, and subsequent dual-arch releases for Intel x64) are signed with an Apple Developer ID certificate (Hardened Runtime), notarized by Apple, and stapled for offline Gatekeeper verification — drag to `/Applications` and open directly with no quarantine warnings.
+> **macOS signing:** When the Apple Developer ID and notarization secrets are configured, release DMGs are signed (Hardened Runtime), notarized by Apple, and stapled for offline Gatekeeper verification. Without those secrets the workflow publishes an unsigned DMG.
 
 ### Windows x64
 
@@ -203,6 +203,16 @@ To update, choose **Check for Updates**, then **Download Update**. After vcselep
 Git for Windows can track files with long paths. Some installations cannot use a repository root longer than 260 characters. If Git reports this limit during clone or init, choose a shorter root such as `D:\repos`.
 
 To build a portable ZIP locally, run `.\client\windows\package.ps1` in an x64 Visual Studio Developer PowerShell with Rust, the C++ desktop tools and a Windows SDK installed. The script writes the ZIP and its SHA-256 file to the Cargo target directory under `packages`.
+
+### Linux x86_64
+
+Download the package for your distribution from [GitHub Releases](https://github.com/hfutnzj/vcselephant/releases/latest):
+
+- **Fedora / RHEL**: `vcselephant-<version>-linux-x86_64.rpm`
+- **Debian / Ubuntu**: `vcselephant-<version>-linux-x86_64.deb`
+- **Any distribution**: `vcselephant-<version>-linux-x86_64.AppImage` (run `chmod +x` after downloading)
+
+Linux builds need a Vulkan-capable desktop and Git on `PATH`. The RPM/DEB packages declare their runtime dependencies; the AppImage uses the graphics, font and input libraries provided by your desktop.
 
 ### Build & Run from Source
 

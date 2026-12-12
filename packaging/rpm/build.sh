@@ -14,7 +14,7 @@ tar -C "$root" \
     --transform "s,^\.,vcselephant-$version," \
     -czf "$topdir/SOURCES/vcselephant-$version.tar.gz" .
 
-cp "$root/packaging/rpm/vcselephant.desktop" "$topdir/SOURCES/"
+cp "$root/packaging/linux/vcselephant.desktop" "$topdir/SOURCES/"
 convert "$root/docs/design/vcselephant-logo.png" -resize 512x512 "$topdir/SOURCES/vcselephant.png"
 
 rpmbuild -bb \

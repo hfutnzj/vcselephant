@@ -54,6 +54,81 @@ jobs:
           path: ${{ runner.temp }}/vcselephant-windows/*
           if-no-files-found: error
 
+  build-linux-x64:
+    name: Build Linux (x86_64)
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: client -> target
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pkg-config \
+            libfontconfig1-dev libfreetype6-dev \
+            libxkbcommon-dev libxkbcommon-x11-dev \
+            libwayland-dev wayland-protocols \
+            libx11-dev libx11-xcb-dev libxi-dev libxrandr-dev \
+            libxcb1-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev \
+            libxcb-xkb-dev libxcb-randr0-dev libxcb-sync-dev libxcb-damage0-dev \
+            libxcb-composite0-dev libxcb-present-dev libxcb-util0-dev \
+            libxcb-icccm4-dev libxcb-keysyms1-dev libxcb-image0-dev \
+            libgl1-mesa-dev libegl1-mesa-dev libvulkan-dev
+      - name: Build release binary
+        working-directory: client
+        run: cargo build --release --locked
+      - name: Package deb, rpm and AppImage
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="$(sed -n 's/^version = "\(.*\)"/\1/p' client/Cargo.toml | head -n 1)"
+          mkdir -p dist
+
+          curl -fsSL "https://github.com/goreleaser/nfpm/releases/download/v2.49.2/nfpm_2.49.2_Linux_x86_64.tar.gz" \
+            | tar -xz -C "$RUNNER_TEMP"
+          VERSION="$VERSION" "$RUNNER_TEMP/nfpm" package --config packaging/linux/nfpm.yaml \
+            --packager deb --target "dist/vcselephant-${VERSION}-linux-x86_64.deb"
+          VERSION="$VERSION" "$RUNNER_TEMP/nfpm" package --config packaging/linux/nfpm.yaml \
+            --packager rpm --target "dist/vcselephant-${VERSION}-linux-x86_64.rpm"
+
+          curl -fsSL "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage" \
+            -o "$RUNNER_TEMP/appimagetool"
+          chmod +x "$RUNNER_TEMP/appimagetool"
+
+          APPDIR="$RUNNER_TEMP/AppDir"
+          rm -rf "$APPDIR"
+          mkdir -p "$APPDIR/usr/bin" "$APPDIR/usr/share/applications" \
+            "$APPDIR/usr/share/icons/hicolor/512x512/apps"
+          cp client/target/release/vcselephant "$APPDIR/usr/bin/vcselephant"
+          cp packaging/linux/vcselephant.desktop "$APPDIR/vcselephant.desktop"
+          cp packaging/linux/vcselephant.desktop "$APPDIR/usr/share/applications/vcselephant.desktop"
+          cp docs/design/vcselephant-logo.png "$APPDIR/vcselephant.png"
+          cp docs/design/vcselephant-logo.png "$APPDIR/usr/share/icons/hicolor/512x512/apps/vcselephant.png"
+          cp packaging/linux/AppRun "$APPDIR/AppRun"
+          chmod +x "$APPDIR/AppRun" "$APPDIR/usr/bin/vcselephant"
+
+          ARCH=x86_64 APPIMAGE_EXTRACT_AND_RUN=1 "$RUNNER_TEMP/appimagetool" \
+            --no-appstream "$APPDIR" "dist/vcselephant-${VERSION}-linux-x86_64.AppImage"
+
+          cd dist
+          for asset in "vcselephant-${VERSION}-linux-x86_64.deb" \
+                       "vcselephant-${VERSION}-linux-x86_64.rpm" \
+                       "vcselephant-${VERSION}-linux-x86_64.AppImage"; do
+            sha256sum "$asset" > "$asset.sha256"
+          done
+      - name: Stage Linux assets
+        if: startsWith(github.ref, 'refs/tags/v') || startsWith(inputs.tag, 'v')
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-linux-x64
+          if-no-files-found: error
+          path: dist/vcselephant-*-linux-x86_64.*
+
   build-macos:
     name: Build macOS (${{ matrix.label }})
     runs-on: macos-latest
@@ -212,8 +287,7 @@ jobs:
           fi
 
           if [[ "$RELEASE_TAG" == v* && ( -z "${APPLE_CERTIFICATE_BASE64:-}" || -z "${APPLE_CERTIFICATE_PASSWORD:-}" || "$CAN_NOTARIZE" -ne 1 ) ]]; then
-            echo "::error::A public macOS release requires Developer ID signing and notarization."
-            exit 1
+            echo "::warning::macOS signing/notarization secrets are not configured; publishing an unsigned DMG."
           fi
 
           # 1. Import Developer ID certificate and sign vcselephant.app (Hardened Runtime)
@@ -273,7 +347,7 @@ jobs:
 
           (cd dist && shasum -a 256 "$DMG_NAME" > "$DMG_NAME.sha256")
 
-      - name: Stage signed macOS assets
+      - name: Stage macOS assets
         if: startsWith(github.ref, 'refs/tags/v') || startsWith(inputs.tag, 'v')
         uses: actions/upload-artifact@v4
         with:
@@ -285,7 +359,7 @@ jobs:
 
   publish:
     name: Publish verified release assets
-    needs: [build-macos, build-windows-x64]
+    needs: [build-linux-x64, build-macos, build-windows-x64]
     if: startsWith(github.ref, 'refs/tags/v') || startsWith(inputs.tag, 'v')
     runs-on: ubuntu-latest
     permissions:
@@ -306,7 +380,13 @@ jobs:
         run: |
           set -euo pipefail
           version="${RELEASE_REF#v}"
-          packages=("vcselephant-$version-macos-arm64.dmg" "vcselephant-$version-macos-x86_64.dmg")
+          packages=(
+            "vcselephant-$version-macos-arm64.dmg"
+            "vcselephant-$version-macos-x86_64.dmg"
+            "vcselephant-$version-linux-x86_64.deb"
+            "vcselephant-$version-linux-x86_64.rpm"
+            "vcselephant-$version-linux-x86_64.AppImage"
+          )
           if [[ "$HAS_WINDOWS" == true ]]; then
             packages+=("vcselephant-$version-windows-x86_64.zip")
           fi

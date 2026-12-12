@@ -192,7 +192,7 @@ cargo test --release --locked --no-default-features --test integration first_rel
 
 应用内更新（**检查更新**）会自动按本机架构匹配并校验对应的 `.dmg` 与 SHA-256。
 
-> **已签名并通过 Apple 官方公证**：自 `v0.6.0`（Apple Silicon）及后续双架构版本（含 Intel x64）起，官方发布的 macOS 安装包均已使用 Apple Developer ID 证书（Hardened Runtime）签名、通过 Apple 公证服务审核并离线装订公证票据，下载拖入 `/Applications` 后即可直接打开，无需手动解除隔离或绕过 Gatekeeper。
+> **macOS 签名**：配置 Apple Developer ID 与公证密钥后，发布的 DMG 会使用 Hardened Runtime 签名、通过 Apple 公证并装订票据；未配置这些密钥时，工作流会发布未签名 DMG。
 
 ### Windows x64
 
@@ -203,6 +203,16 @@ cargo test --release --locked --no-default-features --test integration first_rel
 Git 可以处理仓库内的长路径文件。部分 Windows 环境的 Git 对仓库根目录长度有限制。如果克隆或初始化时出现长根目录提示，可选择更靠近盘符的位置，例如 `D:\repos`。
 
 从源码生成试用包时，在已安装 Rust、C++ 桌面工具及 Windows SDK 的 x64 Visual Studio 开发者 PowerShell 中运行 `.\client\windows\package.ps1`。ZIP 与 SHA-256 校验文件位于 Cargo 构建目录下的 `packages`。
+
+### Linux x86_64
+
+从 [GitHub Releases](https://github.com/hfutnzj/vcselephant/releases/latest) 下载对应发行版的安装包：
+
+- **Fedora / RHEL**：`vcselephant-<version>-linux-x86_64.rpm`
+- **Debian / Ubuntu**：`vcselephant-<version>-linux-x86_64.deb`
+- **任意发行版**：`vcselephant-<version>-linux-x86_64.AppImage`（下载后执行 `chmod +x`）
+
+Linux 版本需要支持 Vulkan 的桌面环境，并确保 `git` 在 `PATH` 中。RPM/DEB 已声明运行时依赖，AppImage 使用桌面环境提供的图形、字体与输入库。
 
 ### 从源码构建并运行
 

@@ -1,0 +1,50 @@
+name: vcselephant
+arch: amd64
+platform: linux
+version: ${VERSION}
+section: devel
+priority: optional
+maintainer: vcselephant maintainers <noreply@users.noreply.github.com>
+description: |
+  A fast, native desktop Git client built with Rust and GPUI.
+vendor: vcselephant
+homepage: https://github.com/hfutnzj/vcselephant
+license: Apache-2.0
+contents:
+  - src: ./client/target/release/vcselephant
+    dst: /usr/bin/vcselephant
+  - src: ./packaging/linux/vcselephant.desktop
+    dst: /usr/share/applications/vcselephant.desktop
+  - src: ./docs/design/vcselephant-logo.png
+    dst: /usr/share/icons/hicolor/512x512/apps/vcselephant.png
+  - src: ./LICENSE
+    dst: /usr/share/doc/vcselephant/LICENSE
+  - src: ./NOTICE
+    dst: /usr/share/doc/vcselephant/NOTICE
+overrides:
+  deb:
+    depends:
+      - git
+      - hicolor-icon-theme
+      - libfontconfig1
+      - libfreetype6
+      - libxkbcommon0
+      - libxkbcommon-x11-0
+      - libwayland-client0
+      - libxcb1
+      - libgl1
+      - libegl1
+      - libvulkan1
+  rpm:
+    depends:
+      - git-core
+      - hicolor-icon-theme
+      - fontconfig
+      - freetype
+      - libxkbcommon
+      - libxkbcommon-x11
+      - libwayland-client
+      - libxcb
+      - libglvnd-glx
+      - libglvnd-egl
+      - vulkan-loader
