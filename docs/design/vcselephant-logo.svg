@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+  <title id="title">vcselephant</title>
+  <desc id="desc">A mint elephant head with a raised trunk on a dark teal rounded tile.</desc>
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#17373B"/>
+      <stop offset="1" stop-color="#0C1B23"/>
+    </linearGradient>
+    <linearGradient id="skin" x1="0.15" y1="0" x2="0.85" y2="1">
+      <stop offset="0" stop-color="#D8FFEC"/>
+      <stop offset="0.45" stop-color="#7BF2C4"/>
+      <stop offset="1" stop-color="#45C7C4"/>
+    </linearGradient>
+    <linearGradient id="ear" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#B4F8D7"/>
+      <stop offset="1" stop-color="#55CFC5"/>
+    </linearGradient>
+    <linearGradient id="tusk" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFDF3"/>
+      <stop offset="1" stop-color="#E6D6AE"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.46" r="0.52">
+      <stop offset="0" stop-color="#57E3C8" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#57E3C8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect x="56" y="56" width="912" height="912" rx="212" fill="url(#tile)"/>
+  <rect x="57.5" y="57.5" width="909" height="909" rx="210.5" fill="none" stroke="#9CE8DA" stroke-opacity="0.14" stroke-width="3"/>
+  <circle cx="512" cy="470" r="360" fill="url(#glow)"/>
+
+  <!-- ears -->
+  <path d="M 380 264 C 268 252 176 342 178 466 C 180 578 252 648 342 634 C 300 546 300 402 380 264 Z" fill="url(#ear)"/>
+  <path d="M 644 264 C 756 252 848 342 846 466 C 844 578 772 648 682 634 C 724 546 724 402 644 264 Z" fill="url(#ear)"/>
+  <path d="M 372 320 C 300 330 238 400 236 500 C 234 570 274 612 330 620 C 300 540 310 412 372 320 Z" fill="#0C1B23" opacity="0.10"/>
+  <path d="M 652 320 C 724 330 786 400 788 500 C 790 570 750 612 694 620 C 724 540 714 412 652 320 Z" fill="#0C1B23" opacity="0.10"/>
+
+  <!-- head -->
+  <path d="M 512 240 C 638 240 712 334 712 454 C 712 548 684 618 642 654 C 626 668 608 674 590 674 L 434 674 C 416 674 398 668 382 654 C 340 618 312 548 312 454 C 312 334 386 240 512 240 Z" fill="url(#skin)"/>
+
+  <!-- tusks -->
+  <path d="M 438 636 C 408 676 404 712 420 742" fill="none" stroke="url(#tusk)" stroke-width="38" stroke-linecap="round"/>
+  <path d="M 586 636 C 616 676 620 712 604 742" fill="none" stroke="url(#tusk)" stroke-width="38" stroke-linecap="round"/>
+
+  <!-- trunk -->
+  <path d="M 512 548 C 512 654 500 714 466 760 C 436 800 442 842 490 850 C 536 858 574 824 574 778" fill="none" stroke="url(#skin)" stroke-width="112" stroke-linecap="round"/>
+
+  <!-- eyes -->
+  <circle cx="444" cy="440" r="26" fill="#0C1B23"/>
+  <circle cx="580" cy="440" r="26" fill="#0C1B23"/>
+  <circle cx="452" cy="432" r="8" fill="#F2FFFC"/>
+  <circle cx="588" cy="432" r="8" fill="#F2FFFC"/>
+</svg>

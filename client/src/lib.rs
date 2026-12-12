@@ -1,0 +1,27 @@
+//! Local Git operations, persisted repository groups, and the desktop workspace state.
+
+pub mod branch_ops;
+pub mod cherry_pick;
+pub mod conflict_ops;
+pub mod diff_apply;
+pub mod git;
+pub mod git_env;
+pub mod history;
+pub mod history_ops;
+pub mod i18n;
+pub mod markdown;
+pub mod merge_ops;
+pub mod nested;
+pub mod platform;
+pub mod project_files;
+pub mod rebase_ops;
+pub mod registry;
+pub mod repo_admin;
+pub mod shelf;
+pub mod staging;
+pub mod stash;
+pub mod syntax;
+pub mod theme;
+pub mod updater;
+pub mod workspace;
+pub mod worktree;

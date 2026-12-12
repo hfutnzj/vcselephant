@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=vcselephant
+GenericName=Git Client
+Comment=Fast native desktop Git client
+Exec=vcselephant %U
+Icon=vcselephant
+Terminal=false
+Categories=Development;RevisionControl;
+Keywords=git;scm;version control;
